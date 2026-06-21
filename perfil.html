@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Perfil do Profissional - MakeIt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+  
+        :root { 
+            --brand-pink: #D13473; 
+            --brand-purple: #5E35B1; 
+        }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #FAFAFB; 
+        }
+        .form-label {
+            font-weight: 600;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg bg-white border-bottom py-3 sticky-top">
+    <div class="container">
+       <button onclick="voltarParaHome()" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Voltar</button>
+        </a>
+    </div>
+</nav>
+
+<div class="container mt-5 mb-5" id="conteudo-perfil">
+    <div class="text-center mt-5">
+        <div class="spinner-border" style="color: var(--brand-purple);" role="status"></div>
+        <h4 class="mt-3 text-muted fw-semibold">Carregando perfil...</h4>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAgendamento" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow-lg">
+      <div class="modal-header border-0 pb-0 pt-4 px-4">
+        <h5 class="modal-title fw-bold fs-4" style="color: var(--brand-purple);">
+            <i class="bi bi-calendar-plus me-2"></i>Novo Agendamento
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        
+        <form id="formAgendamento">
+            <div class="mb-4">
+                <label class="form-label fw-bold text-muted small">Escolha o Serviço</label>
+                <select id="selectServico" class="form-select form-select-lg fs-6" required>
+                    </select>
+            </div>
+            
+            <div class="row">
+                <div class="col-6 mb-4">
+                    <label class="form-label fw-bold text-muted small">Data</label>
+                    <input type="date" id="dataAgendamento" class="form-control form-control-lg fs-6" required>
+                </div>
+                <div class="col-6 mb-4">
+                    <label class="form-label fw-bold text-muted small">Horários Disponíveis</label>
+                    <select id="horaAgendamento" class="form-select form-select-lg fs-6" required>
+                        <option value="">Escolha a data primeiro</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn text-white w-100 py-3 fw-bold fs-6 rounded-3 mt-2" style="background-color: var(--brand-pink);">
+                Confirmar Agendamento
+            </button>
+        </form>
+
+        <div id="msgAgendamento" class="mt-3 text-center fs-6"></div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const idProfissional = urlParams.get('id') || 1; 
+
+    async function carregarPerfil() {
+        try {
+            const resposta = await fetch(`http://localhost:3000/api/perfil/${idProfissional}`);
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                document.getElementById('conteudo-perfil').innerHTML = `<h3 class="text-danger fw-bold text-center mt-5">${dados.erro}</h3>`;
+                return;
+            }
+
+            let servicosHTML = '';
+            let selectOpcoes = '<option value="">Selecione um servico...</option>';
+
+            dados.servicos.forEach(servico => {
+                servicosHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center p-4 border-bottom border-light">
+                        <div>
+                            <h6 class="mb-1 fw-bold fs-5" style="color: var(--brand-purple);">${servico.nome_servico}</h6>
+                            <small class="text-muted fw-medium"><i class="bi bi-clock me-1"></i>${servico.duracao_minutos} min | ${servico.descricao}</small>
+                        </div>
+                        <span class="badge rounded-pill fs-6 px-3 py-2 shadow-sm" style="background-color: var(--brand-pink); font-weight: 700;">R$ ${servico.preco}</span>
+                    </li>`;
+                
+                selectOpcoes += `<option value="${servico.id_servico_oferecido}" data-duracao="${servico.duracao_minutos}">${servico.nome_servico} - R$ ${servico.preco}</option>`;
+            });
+            document.getElementById('selectServico').innerHTML = selectOpcoes;
+
+            let portfolioHTML = '';
+            dados.portfolio.forEach(trabalho => {
+                const arq = trabalho.arquivos && trabalho.arquivos.length > 0 ? trabalho.arquivos[0] : null;
+                
+                if(arq && arq.url_armazenamento) {
+                    let midiaHTML = '';
+                    
+                    if(arq.tipo_arquivo === 'pdf') {
+                        midiaHTML = `<div class="bg-light d-flex align-items-center justify-content-center" style="height: 220px; border-bottom: 1px solid #eee;"><a href="${arq.url_armazenamento}" target="_blank" class="btn btn-outline-danger fw-bold"><i class="bi bi-file-earmark-pdf-fill me-2"></i>Visualizar PDF</a></div>`;
+                    } else if(arq.tipo_arquivo === 'video') {
+                        midiaHTML = `<video src="${arq.url_armazenamento}" controls style="height: 220px; width: 100%; object-fit: cover; border-bottom: 1px solid #eee;"></video>`;
+                    } else {
+                        midiaHTML = `<img src="${arq.url_armazenamento}" class="card-img-top" alt="${trabalho.titulo}" style="height: 220px; object-fit: cover;">`;
+                    }
+
+                    portfolioHTML += `
+                    <div class="col-md-6 col-lg-6 mb-4">
+                        <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+                            ${midiaHTML}
+                            <div class="card-body p-4">
+                                <h6 class="card-title fw-bold fs-5" style="color: var(--brand-purple);">${trabalho.titulo}</h6>
+                                <p class="card-text small text-muted mt-2 lh-base">${trabalho.descricao}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                }
+            });
+
+      
+            const urlFotoPerfil = dados.foto_perfil_url ? dados.foto_perfil_url : 'https://via.placeholder.com/140?text=Sem+Foto';
+
+            document.getElementById('conteudo-perfil').innerHTML = `
+                <div class="row gx-5">
+                    <div class="col-md-4 mb-4">
+                        <div class="card shadow-sm border-0 p-4 text-center sticky-top rounded-4" style="top: 100px;">
+                            <div class="rounded-circle bg-secondary mx-auto mb-4 shadow-sm" style="width: 140px; height: 140px; background-image: url('${urlFotoPerfil}'); background-size: cover; background-position: center;"></div>
+                            <h3 class="fw-bold fs-4" style="color: #2D3748;">${dados.nome_comercial}</h3>
+                            <p class="text-muted fw-medium mb-3"><i class="bi bi-geo-alt-fill me-1" style="color: var(--brand-pink);"></i> ${dados.cidade || 'Nao informada'} - ${dados.estado || ''}</p>
+                            <p class="mb-4 text-secondary small lh-base">${dados.biografia || 'Especialista em beleza e estetica.'}</p>
+                            
+                            <button class="btn text-white w-100 py-3 fw-bold fs-6 shadow-sm rounded-3" style="background-color: var(--brand-pink);" data-bs-toggle="modal" data-bs-target="#modalAgendamento">
+                                Agendar Horario
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-8">
+                        <h4 class="mb-4 fw-bold fs-3" style="color: var(--brand-purple);">Servicos Disponiveis</h4>
+                        <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+                            <ul class="list-group list-group-flush">
+                                ${servicosHTML || '<div class="alert alert-light m-3 fw-medium">Nenhum servico cadastrado.</div>'}
+                            </ul>
+                        </div>
+
+                        <h4 class="mb-4 fw-bold fs-3" style="color: var(--brand-purple);">Portfolio de Trabalhos</h4>
+                        <div class="row">
+                            ${portfolioHTML || '<div class="col-12"><div class="alert alert-light border-0 shadow-sm rounded-4 fw-medium p-4 text-center">Nenhum trabalho no portfolio ainda.</div></div>'}
+                        </div>
+                    </div>
+                </div>
+            `;
+        } catch (erro) {
+            console.error(erro);
+            document.getElementById('conteudo-perfil').innerHTML = `<h3 class="text-danger fw-bold text-center mt-5">Erro ao comunicar com o servidor.</h3>`;
+        }
+    }
+
+    document.getElementById('formAgendamento').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const idUsuarioCliente = localStorage.getItem('id_usuario_logado');
+        const tipoUsuario = localStorage.getItem('tipo_usuario_logado');
+
+        if (!idUsuarioCliente || tipoUsuario !== 'cliente') {
+            alert('Apenas clientes logados podem fazer agendamentos!');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        const select = document.getElementById('selectServico');
+        const idServico = select.value;
+        const duracaoMinutos = parseInt(select.options[select.selectedIndex].getAttribute('data-duracao')) || 60;
+        const dataEscolhida = document.getElementById('dataAgendamento').value;
+        const horaInicio = document.getElementById('horaAgendamento').value;
+
+        let [hora, minuto] = horaInicio.split(':');
+        let dataObj = new Date(2000, 0, 1, parseInt(hora), parseInt(minuto));
+        dataObj.setMinutes(dataObj.getMinutes() + duracaoMinutos);
+        let horaFim = `${String(dataObj.getHours()).padStart(2, '0')}:${String(dataObj.getMinutes()).padStart(2, '0')}`;
+
+        const pacoteDados = {
+            id_usuario_cliente: idUsuarioCliente,
+            id_profissional: idProfissional,
+            id_servico: idServico,
+            data: dataEscolhida,
+            hora_inicio: horaInicio,
+            hora_fim: horaFim
+        };
+
+        try {
+            const resposta = await fetch('http://localhost:3000/api/agendamentos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(pacoteDados)
+            });
+            const resultado = await resposta.json();
+            const msgDiv = document.getElementById('msgAgendamento');
+
+            if (resposta.ok) {
+                msgDiv.className = "mt-3 text-center fw-bold text-success bg-success bg-opacity-10 p-3 rounded-3";
+                msgDiv.innerHTML = "Agendamento realizado com sucesso!";
+                
+                setTimeout(() => {
+                    window.location.href = 'agenda-cliente.html';
+                }, 1500);
+            } else {
+                msgDiv.className = "mt-3 text-center fw-bold text-danger bg-danger bg-opacity-10 p-3 rounded-3";
+                msgDiv.innerText = resultado.erro;
+            }
+        } catch (error) {
+            console.error(error);
+        }
+    });
+
+    async function buscarHorariosLivres() {
+        const idServico = document.getElementById('selectServico').value;
+        const data = document.getElementById('dataAgendamento').value;
+        const selectHora = document.getElementById('horaAgendamento');
+
+        selectHora.innerHTML = '<option value="">Carregando...</option>';
+
+        if (!idServico || !data) {
+            selectHora.innerHTML = '<option value="">Selecione servico e data</option>';
+            return;
+        }
+
+        try {
+            const resposta = await fetch(`http://localhost:3000/api/disponibilidade?id_profissional=${idProfissional}&id_servico=${idServico}&data=${data}`);
+            const horarios = await resposta.json();
+
+            if (horarios.length === 0) {
+                selectHora.innerHTML = '<option value="">Sem horarios livres neste dia</option>';
+                return;
+            }
+
+            let opcoes = '<option value="">Escolha um horario</option>';
+            horarios.forEach(h => {
+                opcoes += `<option value="${h}">${h}</option>`;
+            });
+            selectHora.innerHTML = opcoes;
+        } catch (e) {
+            selectHora.innerHTML = '<option value="">Erro ao buscar horarios</option>';
+        }
+    }
+
+    function voltarParaHome() {
+    const tipoUsuario = localStorage.getItem('tipo_usuario_logado');
+
+    if (tipoUsuario === 'profissional') {
+        window.location.href = "pro-home.html";
+    } else {
+        window.location.href = "cliente-home.html";
+    }
+}
+
+    document.getElementById('selectServico').addEventListener('change', buscarHorariosLivres);
+    document.getElementById('dataAgendamento').addEventListener('change', buscarHorariosLivres);
+
+    carregarPerfil();
+</script>
+
+</body>
+</html>

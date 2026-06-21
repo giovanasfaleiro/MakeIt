@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel da Loja - MakeIt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --brand-pink: #D13473; --brand-purple: #5E35B1; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FAFAFB; }
+        .card-estatistica { background: white; border: 1px solid #EDF2F7; border-radius: 16px; padding: 20px; border-left: 5px solid var(--brand-purple); }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-3 sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4" style="color: var(--brand-purple);" href="#"><i class="bi bi-shop me-2"></i>MakeIt</a>
+            <div class="ms-auto d-flex align-items-center">
+                <a href="dashboard.html" class="text-decoration-none me-4 fw-semibold text-dark"><i class="bi bi-gear me-1"></i> Gerenciar Serviços e Portfólio</a>
+                <a href="perfil.html" id="btn-ver-perfil" target="_blank" class="text-decoration-none me-4 fw-semibold text-dark"><i class="bi bi-eye me-1"></i>Perfil</a>
+                <a href="configuracoes.html" class="text-decoration-none me-4 fw-semibold text-dark"><i class="bi bi-sliders me-1"></i> Minha Conta</a>
+                <span class="me-3 fw-bold" style="color: var(--brand-pink);" id="nome-usuario-tela">Carregando...</span>
+                <button onclick="sair()" class="btn btn-sm btn-outline-danger">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold">Visão Geral da Agenda</h2>
+                <p class="text-muted">Acompanhe os clientes que agendaram horários no seu estabelecimento.</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+            <h5 class="fw-bold mb-4" style="color: var(--brand-purple);">Próximos Agendamentos</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Serviço</th>
+                            <th>Data e Hora</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-agenda-loja">
+                        </tbody>
+                </table>
+            </div>
+            <div id="msg-vazio" class="text-center text-muted d-none py-4">Nenhum agendamento encontrado para a sua loja.</div>
+        </div>
+    </div>
+
+    <script>
+        const idUsuario = localStorage.getItem('id_usuario_logado');
+        if (!idUsuario) window.location.href = "login.html";
+        
+        document.getElementById('nome-usuario-tela').innerText = localStorage.getItem('nome_usuario_logado');
+
+        async function carregarAgendaProfissional() {
+            try {
+                
+                const resposta = await fetch(`http://localhost:3000/api/agendamentos/profissional/${idUsuario}`);
+                const agendamentos = await resposta.json();
+                
+                const tabela = document.getElementById('tabela-agenda-loja');
+                if (agendamentos.length === 0) {
+                    document.getElementById('msg-vazio').classList.remove('d-none');
+                    return;
+                }
+
+                agendamentos.forEach(ag => {
+                    const dataFormatada = new Date(ag.data_agendamento).toLocaleDateString('pt-BR');
+                    tabela.innerHTML += `
+                        <tr>
+                            <td class="fw-bold">${ag.nome_cliente}</td>
+                            <td>${ag.nome_servico}</td>
+                            <td><i class="bi bi-calendar me-1"></i> ${dataFormatada} às ${ag.hora_inicio.substring(0,5)}</td>
+                            <td class="text-success fw-bold">R$ ${ag.preco}</td>
+                            <td><span class="badge bg-warning text-dark">${ag.status.toUpperCase()}</span></td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error("Erro ao carregar agenda", error);
+            }
+        }
+
+        async function configurarLinkPerfil() {
+    try {
+        const resposta = await fetch(`http://localhost:3000/api/profissional/meu-id/${idUsuario}`);
+        const dados = await resposta.json();
+        if (resposta.ok) {
+            document.getElementById('btn-ver-perfil').href = `perfil.html?id=${dados.id_profissional}`;
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+configurarLinkPerfil();
+
+        function sair() { localStorage.clear(); window.location.href = "login.html"; }
+        carregarAgendaProfissional();
+    </script>
+</body>
+</html>

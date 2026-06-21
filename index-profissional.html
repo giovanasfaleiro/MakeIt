@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Início - Painel do Profissional</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+ 
+        .navbar-purple { background-color: #5E35B1; }
+        .text-pink { color: #D13473; }
+        .bg-pink { background-color: #D13473; }
+        .pro-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            transition: 0.3s;
+        }
+        .pro-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-purple shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#"><i class="bi bi-flower1 me-2"></i>MakeIt Centro de Gestão</a>
+        <div class="d-flex align-items-center">
+            <span class="text-white me-3 d-none d-md-inline" id="nomePrestadorNav">Carregando...</span>
+            <button class="btn btn-outline-light btn-sm fw-bold" onclick="sair()">Sair da Conta</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5">
+    <div class="p-5 mb-4 bg-white rounded-4 shadow-sm border-0">
+        <div class="container-fluid py-2">
+            <h1 class="display-5 fw-bold" style="color: #5E35B1;">Bem-vinda de volta!</h1>
+            <p class="col-md-8 fs-4 text-muted">Gerencie seus serviços, portfólio e agendamentos com a mesma praticidade com que seus clientes te encontram.</p>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4 mb-5">
+    <h3 class="fw-bold mb-4 text-pink">Resumo do Meu Negócio</h3>
+    
+    <div class="row g-4">
+        <div class="col-md-6 col-xl-4">
+            <div class="pro-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0" style="color: #333;">Minha Agenda</h4>
+                        <i class="bi bi-calendar-check fs-2 text-pink"></i>
+                    </div>
+                    <p class="text-muted">Veja seus horários marcados para hoje, confirme novos pedidos e gerencie o fluxo de clientes.</p>
+                </div>
+                <button class="btn text-white w-100 mt-3 bg-pink fw-bold py-2" onclick="alert('Indo para a tela de gerenciamento de horários da Agenda!')">Visualizar Agenda</button>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="pro-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0" style="color: #333;">Meus Serviços</h4>
+                        <i class="bi bi-card-list fs-2" style="color: #5E35B1;"></i>
+                    </div>
+                    <p class="text-muted">Atualize seu catálogo, mude preços, altere as durações dos procedimentos e adicione novas categorias.</p>
+                </div>
+                <a href="dashboard.html" class="btn text-white w-100 mt-3 fw-bold py-2" style="background-color: #5E35B1;">Atualizar Catálogo</a>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-4">
+            <div class="pro-card p-4 h-100 shadow-sm d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0" style="color: #333;">Meu Portfólio</h4>
+                        <i class="bi bi-images fs-2 text-success"></i>
+                    </div>
+                    <p class="text-muted">Publique fotos recentes dos seus melhores trabalhos, unhas de gel, maquiagens e mídias sociais para atrair clientes.</p>
+                </div>
+                <a href="dashboard.html" class="btn btn-success text-white w-100 mt-3 fw-bold py-2">Gerenciar Fotos</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const idUsuarioLogado = localStorage.getItem('id_usuario_logado');
+    if (!idUsuarioLogado) { window.location.href = "login.html"; }
+
+    function sair() {
+        localStorage.clear();
+        window.location.href = "login.html";
+    }
+
+    
+    async function obterNomeProfissional() {
+        try {
+     
+            const resposta = await fetch(`http://localhost:3000/api/perfil/1`); 
+            const dados = await resposta.json();
+            if(resposta.ok) {
+                document.getElementById('nomePrestadorNav').innerText = "📍 " + dados.nome_comercial;
+            }
+        } catch (e) { console.error(e); }
+    }
+    obterNomeProfissional();
+</script>
+</body>
+</html>

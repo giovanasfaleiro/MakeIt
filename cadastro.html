@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro - MakeIt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        .btn-check:checked + .btn-outline-primary {
+            background-color: #5E35B1;
+            border-color: #5E35B1;
+            color: white;
+        }
+        .btn-outline-primary {
+            color: #5E35B1;
+            border-color: #5E35B1;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm p-4 border-0 rounded-4">
+                <h3 class="text-center mb-2" style="color: #D13473; font-weight: 800;">Criar Conta</h3>
+                <p class="text-center text-muted mb-4">Como você deseja usar a plataforma?</p>
+                
+                <div class="d-flex justify-content-center mb-4">
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="tipo_conta" id="btnCliente" value="cliente" autocomplete="off" checked onchange="alternarFormulario()">
+                        <label class="btn btn-outline-primary px-4 py-2 fw-bold" for="btnCliente"><i class="bi bi-person me-2"></i>Sou Cliente</label>
+
+                        <input type="radio" class="btn-check" name="tipo_conta" id="btnProfissional" value="profissional" autocomplete="off" onchange="alternarFormulario()">
+                        <label class="btn btn-outline-primary px-4 py-2 fw-bold" for="btnProfissional"><i class="bi bi-shop me-2"></i>Sou Profissional</label>
+                    </div>
+                </div>
+
+                <form id="formCadastro">
+                    <h5 class="mb-3 text-secondary border-bottom pb-2">Dados de Acesso</h5>
+                    <div class="row">
+                        <div class="col-md-12 mb-3" id="divNomeCliente">
+                            <label class="form-label">Nome Completo</label>
+                            <input type="text" id="nome_completo" class="form-control" placeholder="Como devemos te chamar?">
+                        </div>
+
+                        <div class="col-md-6 mb-3 d-none dados-pro">
+                            <label class="form-label">Nome Comercial (Salão/Studio)</label>
+                            <input type="text" id="nome_comercial" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3 d-none dados-pro">
+                            <label class="form-label">CNPJ ou CPF</label>
+                            <input type="text" id="cnpj_cpf" class="form-control">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">E-mail</label>
+                            <input type="email" id="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Senha</label>
+                            <input type="password" id="senha" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div id="secaoEndereco" class="d-none dados-pro mt-3">
+                        <h5 class="mb-3 text-secondary border-bottom pb-2">Local de Atendimento</h5>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">CEP</label>
+                                <input type="text" id="cep" class="form-control">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Rua / Avenida</label>
+                                <input type="text" id="rua" class="form-control">
+                            </div>
+                            <div class="col-md-2 mb-3">
+                                <label class="form-label">Nº</label>
+                                <input type="text" id="numero" class="form-control">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Bairro</label>
+                                <input type="text" id="bairro" class="form-control">
+                            </div>
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">Cidade</label>
+                                <input type="text" id="cidade" class="form-control">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label">Estado (UF)</label>
+                                <input type="text" id="estado" class="form-control" placeholder="Ex: SP" maxlength="2">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn text-white w-100 mt-4 py-2 fs-5 fw-bold rounded-3" style="background-color: #D13473;">Finalizar Cadastro</button>
+                    <div class="text-center mt-3 pt-3 border-top">
+                        <span class="text-muted">Já tem uma conta?</span>
+                        <a href="login.html" style="color: #5E35B1; font-weight: 600; text-decoration: none;">Faça login</a>
+                    </div>
+                </form>
+
+                <div id="mensagem" class="mt-3 text-center fs-5"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    
+    function alternarFormulario() {
+        const tipoConta = document.querySelector('input[name="tipo_conta"]:checked').value;
+        const camposPro = document.querySelectorAll('.dados-pro');
+        const divNomeCliente = document.getElementById('divNomeCliente');
+
+        if (tipoConta === 'profissional') {
+            camposPro.forEach(el => el.classList.remove('d-none')); 
+            divNomeCliente.classList.add('d-none'); 
+        } else {
+            camposPro.forEach(el => el.classList.add('d-none')); 
+            divNomeCliente.classList.remove('d-none'); 
+        }
+    }
+
+  
+    document.getElementById('formCadastro').addEventListener('submit', async function(event) {
+        event.preventDefault(); 
+
+        const tipoConta = document.querySelector('input[name="tipo_conta"]:checked').value;
+        
+        let dados = {
+            tipo_usuario: tipoConta,
+            email: document.getElementById('email').value,
+            senha: document.getElementById('senha').value
+        };
+
+        if (tipoConta === 'cliente') {
+            dados.nome_completo = document.getElementById('nome_completo').value;
+        } else {
+            dados.nome_comercial = document.getElementById('nome_comercial').value;
+            dados.cnpj_cpf = document.getElementById('cnpj_cpf').value;
+            dados.cep = document.getElementById('cep').value;
+            dados.rua = document.getElementById('rua').value;
+            dados.numero = document.getElementById('numero').value;
+            dados.bairro = document.getElementById('bairro').value;
+            dados.cidade = document.getElementById('cidade').value;
+            dados.estado = document.getElementById('estado').value;
+        }
+
+        try {
+            const resposta = await fetch('http://localhost:3000/api/cadastrar', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(dados)
+            });
+
+            const resultado = await resposta.json();
+
+            if (resposta.ok) {
+                document.getElementById('mensagem').className = "mt-3 text-center fw-bold text-success";
+                document.getElementById('mensagem').innerHTML = "Cadastro feito com sucesso! <br> <a href='login.html'>Clique aqui para fazer Login</a>";
+                document.getElementById('formCadastro').reset();
+            } else {
+                document.getElementById('mensagem').className = "mt-3 text-center fw-bold text-danger";
+                document.getElementById('mensagem').innerText = resultado.erro;
+            }
+        } catch (erro) {
+            console.error(erro);
+        }
+    });
+</script>
+
+</body>
+</html>

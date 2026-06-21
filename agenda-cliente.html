@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meus Agendamentos - MakeIt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --brand-pink: #D13473; 
+            --brand-purple: #5E35B1; 
+            --text-dark: #2D3748; 
+            --text-muted: #718096; 
+        }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #FAFAFB; 
+        }
+        .agenda-card { 
+            background: #FFF; 
+            border: 1px solid #EDF2F7; 
+            border-radius: 16px; 
+            transition: 0.2s; 
+        }
+        .agenda-card:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 12px 20px rgba(0,0,0,0.03); 
+        }
+        .status-badge {
+            font-weight: 700;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg bg-white border-bottom py-3 sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4" style="color: var(--brand-pink);" href="cliente-home.html"><i class="bi bi-flower1 me-2"></i>MakeIt</a>
+            <div class="ms-auto d-flex align-items-center">
+                <a href="cliente-home.html" class="text-decoration-none me-4 fw-semibold text-dark"><i class="bi bi-search me-1"></i> Buscar Profissionais</a>
+                <a href="configuracoes.html" class="text-decoration-none me-4 fw-semibold text-dark"><i class="bi bi-gear me-1"></i> Configurações</a>
+                <span class="me-3 fw-bold" style="color: var(--brand-purple);" id="nome-usuario-tela">Olá, Cliente!</span>
+                <button onclick="sair()" class="btn btn-sm btn-outline-danger">Sair</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h2 class="fw-bold">Meus Agendamentos</h2>
+                <p class="text-muted">Consulte o histórico e os horários marcados em seus estabelecimentos favoritos.</p>
+            </div>
+        </div>
+
+        <div class="row g-4" id="lista-agendamentos">
+            <div class="text-center py-5">
+                <div class="spinner-border text-secondary" role="status"></div>
+                <p class="text-muted mt-2">Carregando seus compromissos...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const idUsuarioLogado = localStorage.getItem('id_usuario_logado');
+        if (!idUsuarioLogado) window.location.href = "login.html";
+        
+        document.getElementById('nome-usuario-tela').innerText = `Ola, ${localStorage.getItem('nome_usuario_logado').split(' ')[0]}!`;
+
+        async function carregarAgendamentos() {
+            const container = document.getElementById('lista-agendamentos');
+            
+            try {
+                const resposta = await fetch(`http://localhost:3000/api/agendamentos/cliente/${idUsuarioLogado}`);
+                const agendamentos = await resposta.json();
+                
+                container.innerHTML = '';
+                
+                if (!resposta.ok) {
+                    container.innerHTML = `<div class="col-12"><div class="alert alert-danger fw-medium">${agendamentos.erro || "Erro ao carregar compromissos."}</div></div>`;
+                    return;
+                }
+
+                if (agendamentos.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-12 text-center py-5">
+                            <i class="bi bi-calendar-x text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-3 fw-medium">Voce nao possui nenhum horario agendado no momento.</p>
+                            <a href="cliente-home.html" class="btn text-white btn-sm px-4 rounded-pill mt-2" style="background-color: var(--brand-pink);">Buscar Profissionais</a>
+                        </div>`;
+                    return;
+                }
+                
+                agendamentos.forEach(ag => {
+                    const dataFormatada = new Date(ag.data_agendamento).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
+                    const horaFormatada = ag.hora_inicio.substring(0, 5);
+                    
+                    let badgeClass = 'bg-warning text-dark';
+                    if (ag.status === 'confirmado') badgeClass = 'bg-success text-white';
+                    if (ag.status === 'cancelado') badgeClass = 'bg-danger text-white';
+
+                    container.innerHTML += `
+                        <div class="col-md-6 col-lg-4">
+                            <div class="agenda-card p-4 shadow-sm h-100 d-flex flex-column justify-content-between">
+                                <div>
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h5 class="fw-bold text-dark mb-1">${ag.nome_salao}</h5>
+                                            <p class="text-muted small mb-0 fw-semibold" style="color: var(--brand-purple) !important;">${ag.nome_servico}</p>
+                                        </div>
+                                        <span class="status-badge ${badgeClass}">${ag.status.toUpperCase()}</span>
+                                    </div>
+                                    <hr class="text-black-50 opacity-10 my-3">
+                                    <div class="row text-muted small g-2">
+                                        <div class="col-6">
+                                            <div class="fw-bold text-secondary">DATA</div>
+                                            <div class="text-dark fw-medium mt-1"><i class="bi bi-calendar3 me-1"></i> ${dataFormatada}</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="fw-bold text-secondary">HORARIO</div>
+                                            <div class="text-dark fw-medium mt-1"><i class="bi bi-clock me-1"></i> ${horaFormatada}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 d-flex justify-content-between align-items-center pt-3 border-top border-light">
+                                    <span class="text-muted small fw-bold">VALOR</span>
+                                    <span class="fs-5 fw-bold text-success">R$ ${ag.preco}</span>
+                                    <button onclick="excluirAgendamento(${ag.id_agendamento})" class="btn btn-sm btn-outline-danger ms-2">
+                                        <i class="bi bi-trash"></i> Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>`;
+                });
+            } catch (erro) {
+                console.error("Erro ao buscar agendamentos:", erro);
+                container.innerHTML = '<div class="col-12"><div class="alert alert-danger fw-medium">Erro ao comunicar com o servidor.</div></div>';
+            }
+        }
+
+        function sair() { 
+            localStorage.clear(); 
+            window.location.href = "login.html"; 
+        }
+        
+        async function excluirAgendamento(idAgendamento) {
+    if (!confirm("Tem certeza que deseja cancelar e excluir este agendamento?")) return;
+    try {
+        const resposta = await fetch(`http://localhost:3000/api/agendamentos/${idAgendamento}`, { method: 'DELETE' });
+        if (resposta.ok) {
+            alert("Agendamento cancelado!");
+            carregarAgendamentos(); 
+        }
+    } catch (e) {
+        console.error(e);
+    }
+}
+
+
+
+
+
+        window.onload = () => carregarAgendamentos();
+    </script>
+</body>
+</html>
